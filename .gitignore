@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+*.part
+user_data/
+cookies.txt
+*cookie*.txt
+*cookie*.json
+data/up_372403415/_tmp/
