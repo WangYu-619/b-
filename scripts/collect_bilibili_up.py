@@ -312,9 +312,17 @@ def main() -> int:
                 "--sub-format", "srt/best", "--convert-subs", "srt", "--no-warnings", "--no-progress",
                 "--no-playlist", "-o", str(video_dir / "%(id)s.%(ext)s"), meta["url"],
             ]
+            caption_query_error = ""
             try:
-                subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+                caption_result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+                if caption_result.returncode != 0:
+                    detail = (caption_result.stderr or caption_result.stdout or "yt-dlp returned a non-zero exit code")[-900:]
+                    lower_detail = detail.lower()
+                    no_caption_markers = ("there are no subtitles", "no subtitles for the requested languages", "no subtitles are available")
+                    if not any(marker in lower_detail for marker in no_caption_markers):
+                        caption_query_error = detail
             except subprocess.TimeoutExpired:
+                caption_query_error = "Caption request timed out"
                 log("    [WARN] Caption request timed out")
             subtitle_files = sorted(p for p in video_dir.iterdir() if p.is_file() and p.suffix.lower() in SUBTITLE_EXTS)
             if subtitle_files:
@@ -326,6 +334,9 @@ def main() -> int:
                 source = "Bilibili caption API via yt-dlp"
                 files = ";".join(str(x.relative_to(root)) for x in [*subtitle_files, *made])
                 error = ""
+            elif caption_query_error:
+                status, source, files, error = "caption_query_failed", "", "", caption_query_error
+                log("    [CAPTION QUERY FAILED] Not assuming this means the video has no captions; retry later.")
             elif args.no_asr:
                 status, source, files, error = "no_caption", "", "", "ASR disabled"
                 log("    [NO CAPTION] No existing subtitle track")
