@@ -66,7 +66,8 @@ data/up_372403415/
 - `existing_caption`：从 B 站取得已有字幕。
 - `ai_transcribed`：没有可用字幕，使用本地 faster-whisper 转写。
 - `no_caption`：显式使用 `--no-asr`，跳过无字幕视频。
-- `failed`：请求、音频提取或转写失败，需要稍后重试。
+- `caption_query_failed`：字幕接口请求失败或超时，不能据此判断“没有字幕”；脚本会跳过本次 ASR，稍后重试。
+- `failed`：音频提取或本地转写失败，需要稍后重试。
 
 脚本支持断点续跑：已下载字幕会复用，已生成的 ASR 文稿不会重复转写。请求间默认等待 1.5 秒；如出现 B 站风控，可增大 `--delay` 后重跑。
 
