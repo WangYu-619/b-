@@ -62,17 +62,17 @@ def item_url(item: dict[str, Any]) -> str | None:
     url = item.get("webpage_url") or item.get("original_url") or item.get("url")
     ident = str(item.get("id") or "")
     if not url:
-        match = re.fullmatch(r"(BV[A-Za-z0-9]+)(?:_p(\\d+))?", ident)
+        match = re.fullmatch(r"(BV[A-Za-z0-9]+)(?:_p(\d+))?", ident)
         if match:
             base = f"https://www.bilibili.com/video/{match.group(1)}/"
             return base + (f"?p={match.group(2)}" if match.group(2) else "")
     text = str(url) if url else ""
     if text.startswith("BV"):
-        match = re.fullmatch(r"(BV[A-Za-z0-9]+)(?:_p(\\d+))?", text)
+        match = re.fullmatch(r"(BV[A-Za-z0-9]+)(?:_p(\d+))?", text)
         if match:
             base = f"https://www.bilibili.com/video/{match.group(1)}/"
             return base + (f"?p={match.group(2)}" if match.group(2) else "")
-    part_url = re.search(r"/video/(BV[A-Za-z0-9]+)_p(\\d+)(?:/|$)", text)
+    part_url = re.search(r"/video/(BV[A-Za-z0-9]+)_p(\d+)(?:/|$)", text)
     if part_url:
         return f"https://www.bilibili.com/video/{part_url.group(1)}/?p={part_url.group(2)}"
     if text.startswith("//"):
