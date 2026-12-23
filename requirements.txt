@@ -1,3 +1,0 @@
-yt-dlp>=2025.5.22
-faster-whisper>=1.1.1
-imageio-ffmpeg>=0.5.1
